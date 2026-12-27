@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#14171d">
+  <meta name="description" content="写给谢小姐的一封信：见字如面，各自安好。">
+  <title>见字如面 · 写给谢小姐的信</title>
+  <script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
+  <style>
+    :root {
+      --text: #25292d;
+      --muted: #77716b;
+      --paper: #fffdf9;
+      --accent: #d6a660;
+      --sans: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", Arial, sans-serif;
+      --ease: cubic-bezier(.22, .68, .28, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #fff;
+      background: #171a20 url("assets/images/hands.jpg") center 48% / cover no-repeat fixed;
+      font-family: var(--sans);
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+    body:not(.is-open) { overflow: hidden; }
+    button { font: inherit; -webkit-tap-highlight-color: transparent; }
+    ::selection { color: #222; background: rgba(247, 215, 161, .8); }
+
+    /* ---------- 顶栏 ---------- */
+    .brand {
+      position: fixed; z-index: 50; top: clamp(20px, 3.6vw, 34px); left: clamp(20px, 4.4vw, 54px);
+      display: flex; align-items: center; gap: 10px; margin: 0;
+      color: #fff; font-size: 1rem; font-weight: 500; letter-spacing: .12em; line-height: 1;
+      text-shadow: 0 1px 12px rgba(0,0,0,.45);
+    }
+    .brand svg { width: 20px; height: 20px; opacity: .88; }
+
+    /* ---------- 开启页：第一张照片铺满整屏 ---------- */
+    .opening {
+      position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: flex-start;
+      min-height: 100%; padding: 96px clamp(24px, 7vw, 104px) clamp(58px, 10vh, 104px); overflow: auto;
+      background:
+        linear-gradient(90deg, rgba(10, 13, 20, .78) 0%, rgba(10, 13, 20, .48) 36%, rgba(10, 13, 20, .08) 72%, rgba(10, 13, 20, .03) 100%),
+        linear-gradient(0deg, rgba(7, 10, 16, .86) 0%, rgba(7, 10, 16, .4) 35%, rgba(7, 10, 16, 0) 63%),
+        linear-gradient(180deg, rgba(7, 10, 16, .34) 0%, rgba(7, 10, 16, 0) 24%);
+      transition: opacity .78s ease, transform .9s var(--ease), visibility 0s linear .78s;
+    }
+    body.is-open .opening { opacity: 0; transform: scale(1.015); visibility: hidden; pointer-events: none; }
+    .opening__inner { width: min(100%, 650px); margin: auto 0; text-align: left; }
+    .eyebrow { margin: 0 0 15px; color: #f4d6a8; font-size: .92rem; font-weight: 500; letter-spacing: .18em; line-height: 1.7; }
+    .opening h1 {
+      margin: 0 0 14px; color: #fffdf9; font-size: clamp(3.15rem, 7.1vw, 5.55rem); font-weight: 600;
+      letter-spacing: .08em; line-height: 1.18; text-shadow: 0 3px 26px rgba(0,0,0,.28);
+    }
+    .opening__lead {
+      margin: 0 0 clamp(27px, 4.6vh, 40px); color: rgba(255, 250, 242, .92);
+      font-size: clamp(1rem, 1.65vw, 1.17rem); font-weight: 400; letter-spacing: .055em; line-height: 1.9;
+    }
+    .open-letter {
+      display: inline-flex; align-items: center; justify-content: center; gap: 11px; padding: 14px 29px;
+      color: #2c2723; background: #fff8ec; border: 1px solid rgba(255,255,255,.72); border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.24); cursor: pointer;
+      font-family: var(--sans); font-size: 1rem; font-weight: 600; letter-spacing: .06em; line-height: 1.5;
+      transition: transform .23s var(--ease), box-shadow .23s ease, background .23s ease;
+    }
+    .open-letter svg { width: 18px; height: 18px; }
+    .open-letter:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 14px 34px rgba(0,0,0,.3); }
+    .open-letter:active { transform: translateY(0) scale(.985); }
+    .open-letter:focus-visible, .music-toggle:focus-visible { outline: 2px solid #ffe0ab; outline-offset: 4px; }
+    .landing-hint {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 19px 0 0;
+      color: rgba(255,255,255,.76); font-size: .8rem; font-weight: 400; letter-spacing: .035em; line-height: 1.75;
+    }
+    .landing-hint svg { width: 15px; height: 15px; flex: 0 0 auto; opacity: .9; }
+    .landing-hint i { font-style: normal; opacity: .55; padding: 0 3px; }
+
+    /* ---------- 读信页：第二张照片铺满整屏 ---------- */
+    .reading {
+      position: relative; z-index: 2; min-height: 100vh; opacity: 0; visibility: hidden;
+      transition: opacity .9s ease .22s, visibility 0s linear 1.12s;
+    }
+    body.is-open .reading { opacity: 1; visibility: visible; transition: opacity .9s ease .22s, visibility 0s linear 0s; }
+    .reading__bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(10, 13, 20, .38) 0%, rgba(10, 13, 20, .06) 25%, rgba(10, 13, 20, 0) 54%, rgba(10, 13, 20, .38) 100%),
+        url("assets/images/us.jpg") center 24% / cover no-repeat;
+      background-color: #10141b;
+    }
+    .reading__inner { position: relative; z-index: 1; width: min(720px, calc(100% - 32px)); margin: 0 auto; padding: 0 0 64px; }
+    .reading-hero { display: flex; align-items: flex-end; justify-content: center; height: 100vh; height: 100svh; min-height: 560px; padding: 0 0 34px; }
+    .scroll-cue {
+      display: inline-flex; align-items: center; gap: 9px; margin: 0; padding: 8px 16px;
+      color: rgba(255, 253, 248, .9); background: rgba(13, 17, 24, .36); border: 1px solid rgba(255,255,255,.17); border-radius: 999px;
+      -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+      font-family: var(--sans); font-size: .81rem; font-weight: 400; letter-spacing: .085em; line-height: 1.6;
+      text-shadow: 0 1px 6px rgba(0,0,0,.45);
+    }
+    .scroll-cue svg { width: 15px; height: 15px; animation: cueBob 2.1s ease-in-out infinite; }
+    @keyframes cueBob { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(3px); } }
+    body.is-scrolled .scroll-cue { opacity: 0; transform: translateY(8px); }
+
+    .letter-card {
+      padding: clamp(44px, 7vw, 68px) clamp(28px, 8.3vw, 78px) clamp(42px, 6vw, 62px);
+      color: var(--text); background: var(--paper); border: 1px solid rgba(255,255,255,.75); border-radius: 10px;
+      box-shadow: 0 25px 65px rgba(0,0,0,.37), 0 3px 12px rgba(0,0,0,.17);
+      outline: none; opacity: 0; transform: translateY(24px);
+    }
+    body.is-open .letter-card { animation: letterIn .85s var(--ease) .48s forwards; }
+    @keyframes letterIn { to { opacity: 1; transform: translateY(0); } }
+    .letter-overline { margin: 0 0 28px; color: #9b8a7d; font-family: var(--sans); font-size: .7rem; font-weight: 500; letter-spacing: .2em; line-height: 1.6; }
+    .salutation { margin: 0 0 24px; color: #22262b; font-family: var(--sans); font-size: clamp(1.22rem, 2.45vw, 1.42rem); font-weight: 600; letter-spacing: .025em; line-height: 1.8; }
+    .letter-body { color: #30353a; font-family: var(--sans); font-size: clamp(1.02rem, 1.55vw, 1.105rem); font-weight: 400; line-height: 2.08; }
+    .letter-body p { margin: 0 0 1.12em; text-align: justify; text-indent: 2em; text-justify: inter-character; }
+    .letter-body p:last-of-type { margin-bottom: 0; }
+    .letter-closing { margin-top: 34px; text-align: right; color: #2d3237; font-family: var(--sans); }
+    .letter-closing p { margin: 0; }
+    .letter-blessing { font-size: 1.04em; font-weight: 400; letter-spacing: .02em; line-height: 1.95; }
+    .letter-farewell { margin-top: 6px !important; font-size: 1.08em; font-weight: 600; letter-spacing: .06em; line-height: 1.9; }
+
+    .reading-credit {
+      margin: 24px auto 0; max-width: 44rem; padding: 0 10px; text-align: center;
+      color: rgba(255,255,255,.76); font-family: var(--sans); font-size: .74rem; font-weight: 400;
+      letter-spacing: .025em; line-height: 1.85; text-shadow: 0 1px 8px rgba(0,0,0,.65);
+    }
+    .reading-credit a { color: #ffe0af; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .reading-credit a:hover { color: #fff0d4; }
+
+    /* ---------- 音乐按钮 ---------- */
+    .music-toggle {
+      position: fixed; z-index: 55; top: clamp(17px, 3.2vw, 30px); right: clamp(16px, 4vw, 48px);
+      display: flex; align-items: center; gap: 10px; padding: 7px 15px 7px 8px; cursor: pointer;
+      color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 999px;
+      background: rgba(18, 21, 28, .64); box-shadow: 0 5px 20px rgba(0,0,0,.18);
+      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      opacity: 0; visibility: hidden; transform: translateY(-5px);
+      transition: opacity .65s ease .7s, visibility 0s linear .7s, transform .7s var(--ease) .7s, background .2s ease;
+    }
+    body.is-open .music-toggle { opacity: 1; visibility: visible; transform: none; transition: opacity .65s ease .7s, visibility 0s linear 0s, transform .7s var(--ease) .7s, background .2s ease; }
+    .music-toggle:hover { background: rgba(18, 21, 28, .82); }
+    .music-toggle__icon { width: 34px; height: 34px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; color: #3b2a17; background: linear-gradient(145deg, #f0cf95, #cf9952); }
+    .music-toggle__icon svg { width: 16px; height: 16px; }
+    .music-toggle__text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+    .music-toggle__text strong { color: #fff; font-family: var(--sans); font-size: .86rem; font-weight: 600; letter-spacing: .04em; line-height: 1.25; }
+    .music-toggle__text small { color: rgba(255,255,255,.73); font-family: var(--sans); font-size: .66rem; font-weight: 400; letter-spacing: .015em; line-height: 1.3; white-space: nowrap; }
+    .music-bars { display: flex; align-items: center; gap: 2px; height: 16px; margin-left: 1px; }
+    .music-bars i { display: block; width: 2px; height: 4px; border-radius: 1px; background: #edc785; opacity: .5; }
+    body.music-playing .music-toggle__icon { animation: spin 4.6s linear infinite; }
+    body.music-playing .music-bars i { opacity: 1; animation: bar .8s ease-in-out infinite alternate; }
+    body.music-playing .music-bars i:nth-child(2) { animation-delay: -.35s; }
+    body.music-playing .music-bars i:nth-child(3) { animation-delay: -.55s; }
+    body.music-playing .music-bars i:nth-child(4) { animation-delay: -.2s; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes bar { from { height: 4px; } to { height: 15px; } }
+
+    /* ---------- 手机与短屏 ---------- */
+    @media (max-width: 680px) {
+      body { background-position: 52% center; }
+      .brand { top: 19px; left: 18px; font-size: .92rem; gap: 7px; }
+      .brand svg { width: 18px; height: 18px; }
+      .music-toggle { top: 14px; right: 13px; gap: 8px; padding: 6px 12px 6px 7px; }
+      .music-toggle__icon { width: 31px; height: 31px; }
+      .music-toggle__icon svg { width: 14px; height: 14px; }
+      .music-toggle__text strong { font-size: .8rem; }
+      .music-toggle__text small { font-size: .62rem; }
+      .music-bars { display: none; }
+      .opening {
+        align-items: flex-end; padding: 88px 24px 48px;
+        background:
+          linear-gradient(0deg, rgba(7, 10, 16, .94) 0%, rgba(7, 10, 16, .78) 29%, rgba(7, 10, 16, .34) 55%, rgba(7, 10, 16, .06) 80%, rgba(7, 10, 16, .25) 100%);
+      }
+      .opening__inner { width: 100%; margin: 0; }
+      .eyebrow { margin-bottom: 12px; font-size: .84rem; letter-spacing: .13em; }
+      .opening h1 { margin-bottom: 13px; font-size: clamp(2.9rem, 15vw, 4.1rem); letter-spacing: .06em; }
+      .opening__lead { margin-bottom: 25px; font-size: .96rem; letter-spacing: .035em; line-height: 1.9; }
+      .open-letter { padding: 13px 25px; font-size: .96rem; }
+      .landing-hint { margin-top: 16px; gap: 5px; font-size: .75rem; letter-spacing: .01em; }
+      .reading__bg {
+        background:
+          linear-gradient(180deg, rgba(10, 13, 20, .38) 0%, rgba(10, 13, 20, .04) 17%, rgba(10, 13, 20, 0) 42%, rgba(13, 17, 24, .18) 51%, #10141b 69%, #10141b 100%),
+          url("assets/images/us.jpg") center top / auto 58vh no-repeat;
+        background-color: #10141b;
+      }
+      .reading__inner { width: calc(100% - 24px); padding: 0 0 46px; }
+      .reading-hero { min-height: 100svh; padding-bottom: 30px; }
+      .scroll-cue { padding: 7px 14px; font-size: .77rem; letter-spacing: .065em; }
+      .letter-card { padding: 40px 25px 37px; border-radius: 8px; }
+      .letter-overline { margin-bottom: 22px; font-size: .64rem; }
+      .salutation { margin-bottom: 20px; font-size: 1.23rem; }
+      .letter-body { font-size: 1.025rem; line-height: 2.02; }
+      .letter-body p { text-align: left; }
+      .letter-closing { margin-top: 27px; }
+      .letter-blessing { font-size: 1.015rem; }
+      .reading-credit { margin-top: 19px; padding: 0 8px; font-size: .69rem; line-height: 1.8; }
+    }
+    @media (max-width: 370px) {
+      .music-toggle__text small { max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
+      .opening { padding-left: 20px; padding-right: 20px; }
+      .opening h1 { font-size: 2.85rem; }
+    }
+    @media (max-height: 690px) and (min-width: 681px) {
+      .opening { padding-bottom: 48px; padding-top: 80px; }
+      .opening h1 { font-size: clamp(2.8rem, 6.5vw, 4.55rem); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .012ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .012ms !important; }
+    }
+    @media print {
+      body { background: #fff !important; color: #000; }
+      .brand, .opening, .music-toggle, .reading-credit, .reading__bg { display: none !important; }
+      .reading { opacity: 1 !important; visibility: visible !important; }
+      .reading__inner { width: 100%; padding: 0; }
+      .letter-card { opacity: 1 !important; transform: none !important; box-shadow: none; border: 1px solid #ddd; }
+    }
+    .no-js body { overflow: auto; }
+    .no-js .opening, .no-js .music-toggle { display: none; }
+    .no-js .reading { opacity: 1; visibility: visible; }
+    .no-js .letter-card { opacity: 1; transform: none; }
+  </style>
+  <noscript><style>.opening,.music-toggle{display:none}.reading{opacity:1;visibility:visible}.letter-card{opacity:1;transform:none}body{overflow:auto}</style></noscript>
+</head>
+<body>
+  <audio id="bgm" loop preload="auto">
+    <source src="assets/music/qingtian1.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="brand" aria-label="晴天的信">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+    <span>晴天的信</span>
+  </div>
+
+  <!-- 开启页：第一张照片作为整屏背景 -->
+  <section class="opening" id="opening" aria-labelledby="landing-title">
+    <div class="opening__inner">
+      <p class="eyebrow">写给谢小姐的信</p>
+      <h1 id="landing-title">见字如面</h1>
+      <p class="opening__lead">有一封信，想在《晴天》里，慢慢读给你听。</p>
+      <button class="open-letter" id="openLetter" type="button">
+        <span>打开这封信</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <p class="landing-hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+        点击后播放周杰伦《晴天》<i>·</i>建议佩戴耳机
+      </p>
+    </div>
+  </section>
+
+  <!-- 读信页：第二张照片作为整屏背景 -->
+  <main class="reading" id="reading" aria-hidden="true">
+    <div class="reading__bg" aria-hidden="true"></div>
+    <div class="reading__inner">
+      <div class="reading-hero">
+        <p class="scroll-cue">
+          <span>慢慢往下，读这封信</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>
+        </p>
+      </div>
+      <article class="letter-card" id="letter" tabindex="-1" aria-label="写给谢小姐的信">
+        <p class="letter-overline">A LETTER FOR YOU</p>
+        <p class="salutation">亲爱的谢小姐：</p>
+
+        <div class="letter-body">
+          <p>提笔写下这封信时，我反复斟酌，终究还是决定，把心里话好好说给你听。</p>
+          <p>走到今天，我们都尽力了。曾经那些并肩走过的日子，那些真诚的欢喜与陪伴，我都记得，也真心感谢。只是感情这件事，勉强不来，我们之间的隔阂与疲惫，已经慢慢盖过了当初的心动。</p>
+          <p>我认真想过，继续纠缠，只会让彼此都更加内耗。与其在拉扯中消耗，不如体面地告别。不是谁的过错，只是我们不再适合继续同行。</p>
+          <p>谢谢你曾经给过我的温柔与美好，也抱歉没能陪你走到最后。往后，愿你遇到更懂你的人，拥有安稳顺遂的生活。</p>
+        </div>
+
+        <div class="letter-closing">
+          <p class="letter-blessing">愿你永远阳光明媚，万事皆顺。</p>
+          <p class="letter-farewell">各自安好。</p>
+        </div>
+      </article>
+
+      <p class="reading-credit">伴读音乐：周杰伦《晴天》，版权归原作者及唱片公司所有。<a href="https://music.apple.com/tw/album/%E6%99%B4%E5%A4%A9/535824731?i=535824738" target="_blank" rel="noopener noreferrer">在 Apple Music 了解歌曲</a></p>
+    </div>
+  </main>
+
+  <button class="music-toggle" id="musicToggle" type="button" aria-label="播放或暂停背景音乐《晴天》" aria-pressed="false">
+    <span class="music-toggle__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+    </span>
+    <span class="music-toggle__text"><strong>晴天</strong><small>周杰伦 · <span id="musicState">点击播放</span></small></span>
+    <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  </button>
+
+  <script>
+    (() => {
+      'use strict';
+      const body = document.body;
+      const opening = document.getElementById('opening');
+      const reading = document.getElementById('reading');
+      const letter = document.getElementById('letter');
+      const openButton = document.getElementById('openLetter');
+      const audio = document.getElementById('bgm');
+      const musicButton = document.getElementById('musicToggle');
+      const musicState = document.getElementById('musicState');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let opened = false, fadeId = 0;
+
+      function setUI(playing, text) {
+        body.classList.toggle('music-playing', playing);
+        musicButton.setAttribute('aria-pressed', String(playing));
+        musicState.textContent = text;
+      }
+      function fadeTo(target, duration) {
+        cancelAnimationFrame(fadeId);
+        const from = audio.volume, start = performance.now();
+        const tick = now => {
+          const p = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          audio.volume = Math.max(0, Math.min(1, from + (target - from) * eased));
+          if (p < 1) fadeId = requestAnimationFrame(tick);
+        };
+        fadeId = requestAnimationFrame(tick);
+      }
+      async function playMusic() {
+        cancelAnimationFrame(fadeId);
+        audio.volume = 0;
+        try {
+          await audio.play();
+          fadeTo(.68, 1400);
+          setUI(true, '正在播放');
+        } catch (error) {
+          setUI(false, '轻触播放');
+        }
+      }
+
+      audio.addEventListener('playing', () => setUI(true, '正在播放'));
+      audio.addEventListener('pause', () => { if (opened) setUI(false, '已暂停'); });
+      audio.addEventListener('error', () => setUI(false, '音乐未加载'));
+      window.addEventListener('scroll', () => {
+        body.classList.toggle('is-scrolled', window.scrollY > 64);
+      }, { passive: true });
+
+      musicButton.addEventListener('click', async () => {
+        if (audio.paused) {
+          await playMusic();
+        } else {
+          cancelAnimationFrame(fadeId);
+          audio.pause();
+          setUI(false, '已暂停');
+        }
+      });
+
+      openButton.addEventListener('click', () => {
+        if (opened) return;
+        opened = true;
+        body.classList.add('is-open');
+        opening.setAttribute('aria-hidden', 'true');
+        reading.setAttribute('aria-hidden', 'false');
+        window.scrollTo(0, 0);
+        body.classList.remove('is-scrolled');
+        playMusic();
+        window.setTimeout(() => {
+          opening.hidden = true;
+          letter.focus({ preventScroll: true });
+        }, reduceMotion.matches ? 60 : 850);
+      });
+    })();
+  </script>
+</body>
+</html>
